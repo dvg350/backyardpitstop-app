@@ -895,7 +895,20 @@
       r.steps.forEach(function(s,i){ var d = document.createElement('div'); d.className='step-item'; d.innerHTML='<div class="step-num">'+(i+1)+'</div><div class="step-text">'+s+'</div>'; stEl.appendChild(d); });
       document.getElementById('r-tip').innerHTML = '🔥 <strong>Pitstop Tip:</strong> ' + r.tip;
       document.getElementById('recipe-result').classList.add('visible');
-      setTimeout(function(){ document.getElementById('recipe-result').scrollIntoView({behavior:'smooth', block:'start'}); }, 100);
+      setTimeout(scrollRecipeResultBelowHeader, 100);
+    }
+
+    // Keep the recipe card's top fully visible under the sticky header.
+    // Header height is measured each time so a taller or shorter bar still clears.
+    function scrollRecipeResultBelowHeader() {
+      var card = document.getElementById('recipe-result');
+      var header = document.querySelector('.app-header');
+      if (!card) return;
+      // +1px keeps the card border clear when the scroll offset snaps to a whole pixel.
+      var headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) + 1 : 0;
+      card.style.scrollMarginTop = headerHeight + 'px';
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     }
 
     // ── COOK CALCULATOR ──
