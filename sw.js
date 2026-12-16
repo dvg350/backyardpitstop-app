@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bp-pitstop-v6';
+const CACHE_NAME = 'bp-pitstop-v7';
 const ASSETS = [
   './',
   './index.html',
