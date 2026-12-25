@@ -730,7 +730,7 @@
     ];
 
     var cutData = {
-      beef:    { cuts:['Brisket','Ribeye','Chuck Roast','Burger Patties','Tri-Tip','Back Ribs','Sirloin'], doneness:{ smoke:['160°F Pull (sliced)','205°F Pull (tender)'], grill:['Rare (125°F)','Med Rare (135°F)','Medium (145°F)','Med Well (155°F)','Well Done (165°F)'], griddle:['Med Rare (135°F)','Medium (145°F)','Well Done (165°F)'], reverse:['Med Rare (135°F)','Medium (145°F)','Med Well (155°F)'] }},
+      beef:    { cuts:['Brisket','Ribeye','Chuck Roast','Burger Patties','Tri-Tip','Back Ribs','Sirloin','Prime Rib (Bone-In)','Prime Rib (Boneless)'], doneness:{ smoke:['160°F Pull (sliced)','205°F Pull (tender)'], grill:['Rare (125°F)','Med Rare (135°F)','Medium (145°F)','Med Well (155°F)','Well Done (165°F)'], griddle:['Med Rare (135°F)','Medium (145°F)','Well Done (165°F)'], reverse:['Med Rare (135°F)','Medium (145°F)','Med Well (155°F)'] }, cutDoneness:{ 'Prime Rib (Bone-In)':{ smoke:['Rare (125°F)','Med Rare (135°F)','Medium (145°F)','Med Well (155°F)'], grill:['Rare (125°F)','Med Rare (135°F)','Medium (145°F)','Med Well (155°F)'], reverse:['Rare (125°F)','Med Rare (135°F)','Medium (145°F)','Med Well (155°F)'] }, 'Prime Rib (Boneless)':{ smoke:['Rare (125°F)','Med Rare (135°F)','Medium (145°F)','Med Well (155°F)'], grill:['Rare (125°F)','Med Rare (135°F)','Medium (145°F)','Med Well (155°F)'], reverse:['Rare (125°F)','Med Rare (135°F)','Medium (145°F)','Med Well (155°F)'] } }},
       pork:    { cuts:['Pork Butt / Shoulder','Baby Back Ribs','St. Louis Ribs','Pork Tenderloin','Pork Chops','Whole Hog'], doneness:{ smoke:['195°F (sliceable)','205°F (pullable)'], grill:['145°F (safe)','160°F (well done)'], griddle:['145°F (safe)','160°F (well done)'], reverse:['145°F (safe)','160°F (well done)'] }},
       chicken: { cuts:['Whole Chicken','Spatchcock Chicken','Chicken Thighs','Chicken Breasts','Chicken Wings','Drumsticks'], doneness:{ smoke:['165°F internal'], grill:['165°F internal'], griddle:['165°F internal'], reverse:['165°F internal'] }},
       fish:    { cuts:['Salmon Fillet','Whole Fish','Mahi-Mahi','Swordfish Steak','Tilapia'], doneness:{ smoke:['140°F (flaky)','145°F (safe)'], grill:['145°F (opaque, flaky)'], griddle:['145°F (opaque, flaky)'], reverse:['145°F (opaque, flaky)'] }},
@@ -743,6 +743,8 @@
         'Brisket':        { smoke:{minPerLb:60,maxPerLb:90,pitTemp:'225–250°F',rest:'60 min wrapped'}, reverse:{smokeMin:45,smokeMax:60,pitTemp:'225°F smoke → 500°F sear',rest:'5 min'} },
         'Ribeye':         { grill:{minPerLb:8,maxPerLb:12,pitTemp:'450–500°F',rest:'5–10 min'}, reverse:{smokeMin:30,smokeMax:45,pitTemp:'225°F → 500°F sear',rest:'5 min'} },
         'Burger Patties': { grill:{minPer:4,maxPer:6,pitTemp:'400–450°F',perWhat:'per side',rest:'2 min'}, griddle:{minPer:3,maxPer:5,pitTemp:'400°F',perWhat:'per side',rest:'2 min'} },
+        'Prime Rib (Bone-In)':  { smoke:{minPerLb:30,maxPerLb:40,pitTemp:'225–250°F',rest:'20–30 min'}, grill:{minPerLb:15,maxPerLb:20,pitTemp:'325–350°F',rest:'20–30 min'}, reverse:{minPerLb:30,maxPerLb:35,searMin:8,searMax:10,pitTemp:'250°F → 500°F sear',rest:'20–30 min'} },
+        'Prime Rib (Boneless)': { smoke:{minPerLb:30,maxPerLb:40,pitTemp:'225–250°F',rest:'20–30 min'}, grill:{minPerLb:15,maxPerLb:20,pitTemp:'325–350°F',rest:'20–30 min'}, reverse:{minPerLb:30,maxPerLb:35,searMin:8,searMax:10,pitTemp:'250°F → 500°F sear',rest:'20–30 min'} },
         'default':        { smoke:{minPerLb:45,maxPerLb:75,pitTemp:'225–250°F',rest:'20 min'}, grill:{minPerLb:6,maxPerLb:10,pitTemp:'400–450°F',rest:'5 min'}, griddle:{minPerLb:4,maxPerLb:8,pitTemp:'375–400°F',rest:'5 min'}, reverse:{smokeMin:35,smokeMax:55,pitTemp:'225°F → 500°F',rest:'5 min'} }
       },
       pork:{
@@ -941,7 +943,9 @@
       var sel = document.getElementById('doneness-select');
       sel.innerHTML = '<option value="">— select cut first —</option>';
       if (!calcMeat || !calcMethod || !cutData[calcMeat]) return;
-      var opts = cutData[calcMeat].doneness[calcMethod] || cutData[calcMeat].doneness[Object.keys(cutData[calcMeat].doneness)[0]] || [];
+      var cutVal = document.getElementById('cut-select').value || calcCut;
+      var cutOpts = cutData[calcMeat].cutDoneness && cutVal && cutData[calcMeat].cutDoneness[cutVal];
+      var opts = (cutOpts && (cutOpts[calcMethod] || cutOpts[Object.keys(cutOpts)[0]])) || cutData[calcMeat].doneness[calcMethod] || cutData[calcMeat].doneness[Object.keys(cutData[calcMeat].doneness)[0]] || [];
       opts.forEach(o => { var el = document.createElement('option'); el.value=o; el.textContent=o; sel.appendChild(el); });
     }
     function setUnit(u) {
@@ -973,7 +977,7 @@
         d.innerHTML = '<div class="plan-icon">'+icon+'</div><div><div class="plan-step-title">'+title+'</div><div class="plan-step-detail">'+detail+'</div>'+(temp?'<div><span class="temp-badge">'+temp+'</span></div>':'')+'</div>';
         planEl.appendChild(d);
       }
-      if (mi.minPerLb) {
+      if (mi.minPerLb && calcMethod !== 'reverse') {
         var mn=Math.round(mi.minPerLb*weight), mx=Math.round(mi.maxPerLb*weight);
         addStep('🔧','Prep Your Pit','Season your '+calcCutVal.toLowerCase()+' and rest at room temp 30 min.',mi.pitTemp);
         addStep('⏱️','Cook Time',Math.round(mn/60)+'–'+Math.round(mx/60)+' hrs ('+mn+'–'+mx+' min) for '+weight.toFixed(1)+' lbs',doneness);
@@ -987,9 +991,15 @@
         addStep('🔧','Heat Up','Get your surface ripping hot.',mi.pitTemp);
         addStep('⏱️','Cook Time',mi.minPer+'–'+mi.maxPer+' min '+(mi.perWhat||'per side'),doneness);
         if(mi.rest) addStep('🛑','Rest',mi.rest,null);
-      } else if (mi.smokeMin) {
+      } else if (mi.smokeMin || (calcMethod === 'reverse' && mi.minPerLb)) {
         addStep('💨','Phase 1: Smoke','Low and slow until 10–15°F below your target.',mi.pitTemp.split('→')[0].trim());
-        addStep('🔥','Phase 2: Sear','Crank the heat and sear hard — '+mi.smokeMin+'–'+mi.smokeMax+' min total.',(mi.pitTemp.split('→')[1]||'500°F').trim());
+        if (mi.minPerLb) {
+          var rmn=Math.round(mi.minPerLb*weight), rmx=Math.round(mi.maxPerLb*weight);
+          addStep('⏱️','Cook Time',Math.round(rmn/60)+'–'+Math.round(rmx/60)+' hrs ('+rmn+'–'+rmx+' min) for '+weight.toFixed(1)+' lbs',doneness);
+          addStep('🔥','Phase 2: Sear','Crank the heat and sear hard — '+(mi.searMin||8)+'–'+(mi.searMax||10)+' min.',(mi.pitTemp.split('→')[1]||'500°F').trim());
+        } else {
+          addStep('🔥','Phase 2: Sear','Crank the heat and sear hard — '+mi.smokeMin+'–'+mi.smokeMax+' min total.',(mi.pitTemp.split('→')[1]||'500°F').trim());
+        }
         addStep('🎯','Pull Temp',doneness,null);
         if(mi.rest) addStep('🛑','Rest',mi.rest,null);
       } else {
